@@ -55,7 +55,7 @@ public class CoinChange {
         // Space: O(N * T)
     }
 
-    public int coinChangeMemo(int[] coins, int amount) {
+    public int coinChange(int[] coins, int amount) {
         int N = coins.length;
 
         // Given: Need to form target using min number
@@ -69,47 +69,27 @@ public class CoinChange {
 
         // Representation of my recurrence fn:
         // f(i, T) -> represents the min number of coins
-        // from 0th till ith coin to sum up to T amoount;
-
+        // from 0th till ith coin to sum up to T amount.
         int[][] dp = new int[N][amount + 1];
         for (int i=0; i < N; i++) Arrays.fill(dp[i], -1);
 
-        int res = coinChangeHelper(N - 1, coins, amount, dp);
-        return res == Integer.MAX_VALUE ? -1 : res;
-
-        // Time: O(N * T)
-        // Space: O(N * T + T)
-
-        // Recursion's:
-        // Time: >> O(2^N) since we stays at one coin any number of times
-        // Space: >> O(N)
+        int res = helper(N - 1, coins, amount, dp);
+        return (res != INF) ? res : -1;
     }
 
-    private int coinChangeHelper(int i, int[] coins, int target, int[][] dp) {
-        // Base case
-        // What choice do you have at 0th idx
-        if (target == 0) return 0;
-        if (i == 0) {
-            if (target % coins[0] == 0) {
-                // Means we can pick the 0th coin to fulfuil the target
-                return target / coins[0];
-            } else return Integer.MAX_VALUE; // so that this path doesn't get picked
-        }
+    private int helper(int i, int[] nums, int amt, int[][] dp) {
+        if (amt == 0) return 0;
+        if (i == 0 && amt % nums[0] == 0) return amt / nums[0];
+        if (i == 0) return INF; // Can't form the required amt
 
-        if (dp[i][target] != -1) return dp[i][target];
+        if (dp[i][amt] != -1) return dp[i][amt];
 
-        // First off at every coin, I've got a choice to pick
-        // or not pick the coin.
-        // Note that a coin can be picked any number of times.
-        // Not Pick
-        int notPick = coinChangeHelper(i - 1, coins, target, dp);
-        int pick = Integer.MAX_VALUE;
-        // Ensure that coins is not larger than the target
-        if (coins[i] <= target) {
-            int res = coinChangeHelper(i, coins, target - coins[i], dp); // Could overflow
-            pick = (res == Integer.MAX_VALUE) ? Integer.MAX_VALUE : 1 + res;
-        }
-        return dp[i][target] = Math.min(pick, notPick);
+        int pick = (nums[i] <= amt) ? helper(i, nums, amt - nums[i], dp) : INF;
+        pick = (pick == INF) ? pick : (pick + 1);
+
+        int notPick = helper(i - 1, nums, amt, dp);
+
+        return dp[i][amt] = Math.min(pick, notPick);
     }
 
 }
