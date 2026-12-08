@@ -17,44 +17,43 @@ public class DecodeString {
         // gonna retirve the digit to repeat the chars that
         // may time, multiply, and append back to the stack.
 
-        StringBuilder res = new StringBuilder();
-        Stack<String> st = new Stack<>();
+        Deque<Character> st = new ArrayDeque<>();
 
+        // Iterate over the string
         for (char ch : s.toCharArray()) {
-            if (ch != ']') st.push(Character.toString(ch));
-            else {
-                StringBuilder sb = new StringBuilder();
-                while (!st.isEmpty() && !st.peek().equals("[")) {
-                    sb.append(st.pop());
+//            char ch = s.charAt(i);
+            // Keep pushing to the st till a closing bracket is found
+            if (ch != ']') {
+                st.offerLast(ch);
+            } else {
+                // Closing bracket is found
+                // Keep popping and form a substring to decode
+                StringBuilder decoded = new StringBuilder();
+                while (!st.isEmpty() && st.peekLast() != '[') {
+                    decoded.append(st.pollLast());
                 } // O(K) pop + insert back decoded where k -> final decoded string length
-                sb.reverse();
+                decoded.reverse(); // Cuz we're popping from the st
 
-                // Pop the open bracket
-                st.pop();
+                st.pollLast(); // pop the open bracket
 
-                // Now fetch the digits
-                int num = 0;
-                int place = 1;
-                while (!st.isEmpty() && Character.isDigit(st.peek().charAt(0))) {
-                    int digit = Integer.parseInt(st.pop());
-                    num += digit * place;
-                    place *= 10;
-                } // O(N) across every iteration
+                // Now form the digit to decode the string
+                StringBuilder numStr = new StringBuilder();
+                while (!st.isEmpty() && Character.isDigit(st.peekLast())) {
+                    numStr.append(st.pollLast());
+                }
+                int num = Integer.parseInt(numStr.reverse().toString());
+                // Repeat the substring to decode
+                StringBuilder sb = new StringBuilder();
+                for (int j=0; j < num; j++) sb.append(decoded); // O(N) across every iteration
 
-                // Repeat the string and push into stack
-                String decoded = sb.toString();
-                StringBuilder repeated = new StringBuilder();
-                for (int i=0; i < num; i++) {
-                    repeated.append(decoded);
-                } // O(K)
-                st.push(repeated.toString());
+                // Push the decoded string back to the stack
+                for (int k=0; k < sb.length(); k++) st.offerLast(sb.charAt(k)); // O(K)
             }
-        } // O(N)
-
-        while (!st.isEmpty()) {
-            res.append(st.pop());
         }
-        res.reverse(); // O(K)
+
+        // Now form the whole decoded string from st
+        StringBuilder res = new StringBuilder();
+        while (!st.isEmpty()) res.append(st.pollFirst());
 
         return res.toString();
 
